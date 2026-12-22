@@ -75,15 +75,9 @@ html:not(.pak) .kv{cursor:pointer}
 .kn:focus-visible{outline:3px solid var(--alyj);outline-offset:3px}
 .upak .kn{padding:16px 24px}
 
-/* лента и бант */
-.lt{position:absolute;overflow:hidden;will-change:transform}
-.lt.g{top:var(--cy);height:var(--lw);width:52%;translate:0 -50%;background:url(i/lenta.webp) center/auto 100% repeat-x}
-.lt.g1{left:-2%;background-position:100% 50%}.lt.g2{right:-2%;background-position:0 50%}
-.lt.ve{left:50%;width:var(--lw);translate:-50% 0;background:url(i/lenta-v.webp) center/100% auto repeat-y}
-.lt.v1{top:-2%;height:calc(var(--cy) + 2%);background-position:50% 100%}.lt.v2{top:var(--cy);height:calc(102% - var(--cy));background-position:50% 0}
-.lenty{position:absolute;inset:0;filter:drop-shadow(0 5px 6px rgba(20,20,20,.28));--lw:min(15vw,8.4vh);--cy:49.94%}
-.bant{position:absolute;left:50%;top:var(--cy);width:var(--bw);aspect-ratio:1;translate:-49.4% -39.7%;--bw:min(76vw,43vh);filter:drop-shadow(0 6px 7px rgba(20,20,20,.3))}
-.bant img{position:absolute;inset:0;width:100%;height:100%;transform-origin:49.4% 39.7%;will-change:transform}
+/* бант развязывается роликом: под ним та же картинка, поверх сам ролик */
+.lenty,.lenty video{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lenty video{object-fit:fill;opacity:0}
 
 /* снег на закрытом конверте: лежит, его сдувает, конверт открывается */
 .pur{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none}
@@ -127,11 +121,9 @@ html:not(.pak) .kv{cursor:pointer}
  .ot-t{display:none}.ow{display:block}
  .pech{--ps:min(26vh,17vw)}
  .adres{top:44%;width:44vw}.adres span{font-size:min(2.6vh,22px);margin-top:.5em}
- .lenty{--lw:min(12.5vh,8vw);--cy:59.35%}
- .bant{--bw:min(62vh,44vw)}
  .pak .upak{top:39%;width:min(38vw,62vh);gap:2vh 3vw;grid-template-columns:1fr 1fr}.upak label{width:100%}.upak>div{grid-column:1/3}
  .upak input{font-size:min(5vh,46px)}.upak label{font-size:max(12px,min(2vh,16px))}.upak .kn{padding:1.9vh 26px;font-size:15px}
- .slova{left:24.3%;top:23%;width:27%}
+ .slova{left:20.4%;top:23%;width:22%}.kurs{font-size:min(17vw,7.3vh)}
  .ng,.kv2{font-size:min(1.95vw,3.5vh)}.kurs{font-size:min(6.6vw,11.7vh)}.ot{font-size:min(1.6vw,2.9vh)}
  .scenka{clip-path:circle(0 at 53% 71%)}
  .push{left:80%;top:min(91.6%,calc(50% + var(--vh)*.5 - 42px));transform-origin:0 -380%}
@@ -175,10 +167,10 @@ html:not(.pak) .kv{cursor:pointer}
 <section class="k" id="k" aria-label="Новогодний конверт">
  <div class="kv" id="kv">
   <picture class="karta"><source media="(min-aspect-ratio:1/1)" srcset="i/w-otkrytka.webp"><img src="i/t-otkrytka.webp" alt=""></picture>
-  <picture class="karta scenka" id="scenka"><source media="(min-aspect-ratio:1/1)" srcset="i/w-scenka.webp"><img src="i/t-scenka.webp" alt="Влад нажимает кнопку AI на ноутбуке с бантом, из экрана вылетают готовый сайт, ролик и переписка с клиентом, Антон отдыхает, к нему летят деньги"></picture>
+  <picture class="karta scenka" id="scenka"><source media="(min-aspect-ratio:1/1)" srcset="i/w-scenka.webp"><img src="i/t-scenka.webp" alt="Влад отдыхает в шезлонге и ногой нажал кнопку AI, из ноутбука выбегают шесть AI-агентов с сайтом, роликом, камерой, рекламой и перепиской, к Владу летят деньги"></picture>
   <div class="lenty" id="lenty">
-   <div class="lt ve v1"></div><div class="lt ve v2"></div><div class="lt g g1"></div><div class="lt g g2"></div>
-   <div class="bant"><img class="hl" src="i/b-hvost-l.webp" alt=""><img class="hp" src="i/b-hvost-p.webp" alt=""><img class="bl" src="i/b-levo.webp" alt=""><img class="bp" src="i/b-pravo.webp" alt=""><img class="uz" src="i/b-uzel.webp" alt=""></div>
+   <picture class="karta"><source media="(min-aspect-ratio:1/1)" srcset="i/w-bant.webp"><img src="i/t-bant.webp" alt=""></picture>
+   <video id="rol" muted playsinline preload="auto" aria-hidden="true"></video>
   </div>
   <picture class="ten t-niz"><source media="(min-aspect-ratio:1/1)" srcset="i/w-ten-niz.webp"><img src="i/t-ten-niz.webp" alt=""></picture>
   <div class="kl niz"><picture><source media="(min-aspect-ratio:1/1)" srcset="i/w-niz.webp"><img src="i/t-niz.webp" alt=""></picture>
@@ -253,7 +245,7 @@ for(const f of ['t','w'])for(const g in OG[f])for(const [x,y] of OG[f][g]){const
 /* подгон имени под ширину и высоту */
 const vlez=(el,w,h)=>{el.style.fontSize='100px';const r=el.scrollWidth||1;let tw=0;const g=document.createRange();g.selectNodeContents(el);tw=g.getBoundingClientRect().width/(el._m||1);el.style.fontSize=Math.max(20,Math.min(h,100*w/Math.max(tw,1)))+'px'};
 const razmer=()=>{const sh=innerWidth>=innerHeight,W=innerWidth,H=$('#k').clientHeight;
- vlez($('#adr'),sh?W*.34:W*.66,sh?H*.13:H*.085);const K=$('#kv').clientWidth;vlez($('#imya'),sh?K*.27:Math.min(W,K)*.74,sh?H*.22:H*.115)};
+ vlez($('#adr'),sh?W*.34:W*.66,sh?H*.13:H*.085);const K=$('#kv').clientWidth;vlez($('#imya'),sh?K*.2:Math.min(W,K)*.74,sh?H*.22:H*.115)};
 const slova=()=>{
  $('#adr').textContent=komu; $('#adr2').textContent=komu?'Тебе подарок':'Это тебе';
  if(!komu)$('#adr').textContent='Подарок';
@@ -316,6 +308,13 @@ const zaporoshit=async()=>{ if(pak||tiho)return;
  pur={dun(){if(t0)return;clearTimeout(tm);t0=pr=performance.now();R.dataset.sneg='letit';setTimeout(()=>{pur=null;R.dataset.sneg='sduto'},1500);setTimeout(()=>otkryt_(),3000)},zhdat};
  requestAnimationFrame(kadr)};
 
+/* ролик банта: заранее запускаем и ставим на первый кадр; если телефон не даёт (экономия заряда), играет запасная картинка */
+const rol=$('#rol'), rolik=()=>'i/'+(innerWidth>=innerHeight?'w':'t')+'-bant'; let rolOk=false, zapas=null;
+if(!pak&&!tiho){rol.src=rolik()+'.mp4';const net=()=>{if(!rolOk&&!zapas)zapas=fetch(rolik()+'-zapas.webp').then(r=>r.blob()).catch(()=>null)};
+ rol.addEventListener('error',net);const pr=rol.play();pr?.then(()=>{rolOk=true;rol.pause();rol.currentTime=0},net)}
+const bant=()=>{if(tiho)return;const kart=async()=>{const z=zapas&&await zapas;if(z)document.querySelectorAll('#lenty img,#lenty source').forEach(e=>e.tagName=='IMG'?e.src=URL.createObjectURL(z):e.remove())};
+ if(!rolOk)return kart();rol.requestVideoFrameCallback?rol.requestVideoFrameCallback(()=>rol.style.opacity=1):rol.addEventListener('timeupdate',()=>rol.style.opacity=1,{once:true});rol.play().catch(kart)};
+
 /* раскрытие */
 let otkryt=false; 
 const A=(s,k,o)=>{const e=typeof s=='string'?$(s):s;return e.animate(k,{fill:'both',...o})};
@@ -330,22 +329,13 @@ const otkryt_=()=>{ if(otkryt)return; otkryt=true; slova(); if(navigator.vibrate
  A('.t-pravo',[{transform:'translateY(5px) scaleX(1)',opacity:.42},{transform:'translateY(20px) scaleX(.7)',opacity:.42,offset:.4},{transform:'scaleX(.05)',opacity:0}],d(2060,1050,'cubic-bezier(.45,0,.4,1)'));
  A('.niz',[{transform:'rotateX(0)',filter:'brightness(1)'},{transform:'rotateX(-128deg)',filter:'brightness(.82)'}],d(2560,1500,'cubic-bezier(.45,0,.4,1)'));
  A('.t-niz',[{transform:'scaleY(1)',opacity:0},{transform:'translateY(-14px) scaleY(.8)',opacity:.5,offset:.4},{transform:'scaleY(.05)',opacity:0}],d(2560,950,'cubic-bezier(.45,0,.4,1)'));
- /* бант развязывается: петли втягиваются в узел, концы уходят, ленты разъезжаются */
- const b=4250, e='cubic-bezier(.55,0,.3,1)';
- A('.bl',[{transform:'none'},{transform:'scale(.9,1.04) rotate(-5deg)',offset:.22},{transform:'scale(.42,.66) rotate(14deg)',offset:.75},{transform:'scale(.05,.3) rotate(20deg)',opacity:0}],d(b,880,e));
- A('.bp',[{transform:'none'},{transform:'scale(.9,1.04) rotate(5deg)',offset:.22},{transform:'scale(.42,.66) rotate(-14deg)',offset:.75},{transform:'scale(.05,.3) rotate(-20deg)',opacity:0}],d(b+90,880,e));
- A('.hl',[{transform:'none'},{transform:'scale(1.02,1.2) rotate(7deg)',offset:.5},{transform:'translate(-70%,190%) rotate(48deg)'}],d(b,1500,e));
- A('.hp',[{transform:'none'},{transform:'scale(1.02,1.2) rotate(-7deg)',offset:.5},{transform:'translate(70%,190%) rotate(-48deg)'}],d(b+90,1500,e));
- A('.uz',[{transform:'none',opacity:1},{transform:'scale(1.12)',opacity:1,offset:.6},{transform:'scale(.2)',opacity:0}],d(b+420,560,e));
- A('.g1',[{transform:'none'},{transform:'translateX(-104%)'}],d(b+850,900,'cubic-bezier(.6,0,.3,1)'));
- A('.g2',[{transform:'none'},{transform:'translateX(104%)'}],d(b+850,900,'cubic-bezier(.6,0,.3,1)'));
- A('.v1',[{transform:'none'},{transform:'translateY(-104%)'}],d(b+980,900,'cubic-bezier(.6,0,.3,1)'));
- A('.v2',[{transform:'none'},{transform:'translateY(104%)'}],d(b+980,900,'cubic-bezier(.6,0,.3,1)'));
+ /* бант развязывается и слетает (ролик 2,4 с), в конце ролик растворяется в чистой открытке */
+ const b=3900; setTimeout(bant,b*T); A('#lenty',[{opacity:1},{opacity:0}],d(b+2330,260,'linear'));
  /* имя выпрыгивает по буквам, за ним проявляется сценка */
- const n=b+1500, pr='cubic-bezier(.2,.9,.3,1)';
+ const n=b+1950, pr='cubic-bezier(.2,.9,.3,1)';
  setTimeout(()=>{R.classList.add('idet');razmer()},(n-60)*T);
  [...$('#imya').children].forEach((s,i)=>A(s,[{transform:`translateY(${innerHeight*.42}px) scale(.3,.5) rotate(${i%2?26:-26}deg)`,opacity:0},{opacity:1,offset:.12},{transform:`translateY(${-innerHeight*.05}px) scale(1.06,1.16) rotate(${i%2?-7:7}deg)`,opacity:1,offset:.5},{transform:'translateY(6px) scale(1.06,.9)',offset:.7},{transform:'translateY(-4px) scale(.98,1.03)',offset:.85},{transform:'none',opacity:1}],d(n+i*70,980,'ease-in-out')));
- const sh=innerWidth>=innerHeight, [cx,cy]=sh?[53,71]:[28,77];
+ const sh=innerWidth>=innerHeight, [cx,cy]=sh?[50,73]:[20,83];
  A('#scenka',[{clipPath:`circle(0% at ${cx}% ${cy}%)`},{clipPath:`circle(130% at ${cx}% ${cy}%)`}],d(n+480,1250,'cubic-bezier(.5,0,.3,1)'));
  const vsp=(q,del)=>A(q,[{opacity:0,transform:'translateY(18px) scale(.94)'},{opacity:1,transform:'none'}],d(del,520,pr));
  vsp('#ng',n+900);vsp('.kv2',n+1020);vsp('.kurs',n+1180);vsp('#ot',n+1420);if(rezh=='v')vsp('#dar',n+2300);
